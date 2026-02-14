@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    
+    <!-- Google Fonts for Romantic Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Sacramento&family=Nunito:wght@300;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-red: #e63946;
+            --soft-pink: #ffccd5;
+            --deep-rose: #c9184a;
+            --gold: #ffb703;
+            --white: #fff0f3;
+            --text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #ffdde1 100%);
+            font-family: 'Nunito', sans-serif;
+            position: relative;
+        }
+
+        /* --- BACKGROUND ANIMATIONS --- */
+        .bg-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-element {
+            position: absolute;
+            opacity: 0;
+            animation: floatUp linear forwards;
+            font-size: 1.5rem;
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.5));
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0.8); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        .sparkle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 10px white; }
+        }
+
+        /* --- SCREEN CONTAINERS --- */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 1.5s ease-in-out, visibility 1.5s;
+        }
+
+        .hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* --- SCREEN 1: LANDING --- */
+        h1.main-question {
+            font-family: 'Great Vibes', cursive;
+            font-size: 5rem;
+            color: var(--deep-rose);
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.6);
+            opacity: 0;
+            transform: scale(0.9);
+            animation: fadeInScale 2s ease-out forwards 0.5s;
+            margin-bottom: 2rem;
+            padding: 0 20px;
+        }
+
+        @keyframes fadeInScale {
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .yes-btn {
+            padding: 15px 50px;
+            font-size: 2rem;
+            font-family: 'Sacramento', cursive;
+            color: white;
+            background: linear-gradient(45deg, var(--deep-rose), var(--primary-red));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(201, 24, 74, 0.4);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
+            animation: pulseBtn 2s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .yes-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(255,255,255,0.2), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .yes-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 35px rgba(201, 24, 74, 0.6);
+        }
+
+        .yes-btn:hover::after {
+            opacity: 1;
+        }
+
+        @keyframes pulseBtn {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- SCREEN 2: BOUQUET --- */
+        .bouquet-container {
+            position: relative;
+            width: 320px;
+            height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 2rem;
+        }
+
+        /* SVG Styles */
+        svg.bouquet-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* Animation Classes for SVG parts */
+        .flower-part {
+            opacity: 0;
+            transform-origin: bottom center;
+            transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .active-bloom .wrapper {
+            opacity: 1;
+            animation: wrapAppear 1.5s ease-out forwards;
+        }
+
+        .active-bloom .stem { opacity: 1; transform: scaleY(1); transition-delay: 0.5s; }
+        .active-bloom .leaf { opacity: 1; transform: scale(1) rotate(0); transition-delay: 1s; }
+        
+        .active-bloom .flower-1 { opacity: 1; transform: scale(1) translateY(0); transition-delay: 1.5s; }
+        .active-bloom .flower-2 { opacity: 1; transform: scale(1) translateY(0); transition-delay: 1.8s; }
+        .active-bloom .flower-3 { opacity: 1; transform: scale(1) translateY(0); transition-delay: 2.1s; }
+        .active-bloom .flower-4 { opacity: 1; transform: scale(1) translateY(0); transition-delay: 2.4s; }
+        .active-bloom .flower-5 { opacity: 1; transform: scale(1) translateY(0); transition-delay: 2.7s; }
+
+        /* Initial states for transition */
+        .stem { transform: scaleY(0); }
+        .leaf { transform: scale(0); }
+        .flower-head { transform: scale(0) translateY(20px); }
+
+        @keyframes wrapAppear {
+            0% { opacity: 0; transform: translateY(50px) scale(0.8); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .final-message {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            color: var(--deep-rose);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            max-width: 90%;
+            text-shadow: 0 2px 4px rgba(255,255,255,0.8);
+        }
+
+        .show-message {
+            animation: msgFloatUp 2s ease-out forwards 3.5s; /* Delays until after flowers */
+        }
+
+        @keyframes msgFloatUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            h1.main-question { font-size: 3.5rem; }
+            .bouquet-container { width: 280px; height: 350px; }
+            .final-message { font-size: 2.2rem; }
+        }
+
+        /* Music Control (Hidden) */
+        #bg-music { display: none; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Audio: Romantic Piano Instrumental (Royalty Free Placeholder) -->
+    <audio id="bg-music" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/02/07/audio_658399564f.mp3?filename=piano-moment-11603.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Background Effects Container -->
+    <div class="bg-overlay" id="bg-effects"></div>
+
+    <!-- Screen 1: The Question -->
+    <div class="screen" id="screen-1">
+        <h1 class="main-question">Will you be my Valentine?</h1>
+        <button class="yes-btn" onclick="acceptValentine()">Yessssss 💕</button>
+    </div>
+
+    <!-- Screen 2: The Celebration -->
+    <div class="screen hidden" id="screen-2">
+        <div class="bouquet-container" id="bouquet">
+            <!-- SVG Art for Bouquet -->
+            <svg class="bouquet-svg" viewBox="0 0 300 400">
+                <!-- Wrapper -->
+                <path class="flower-part wrapper" d="M100 400 L50 200 L250 200 L200 400 Z" fill="#f4acb7" stroke="#e5989b" stroke-width="2"/>
+                <path class="flower-part wrapper" d="M50 200 Q150 220 250 200" fill="none" stroke="#e5989b" stroke-width="2"/>
+                
+                <!-- Stems -->
+                <g stroke="#606c38" stroke-width="4" stroke-linecap="round">
+                    <path class="flower-part stem" d="M150 250 L150 100" /> <!-- Center -->
+                    <path class="flower-part stem" d="M150 250 L100 120" /> <!-- Left -->
+                    <path class="flower-part stem" d="M150 250 L200 120" /> <!-- Right -->
+                    <path class="flower-part stem" d="M150 250 L70 150" />  <!-- Far Left -->
+                    <path class="flower-part stem" d="M150 250 L230 150" /> <!-- Far Right -->
+                </g>
+
+                <!-- Leaves -->
+                <g fill="#606c38">
+                    <path class="flower-part leaf" d="M150 200 Q120 180 130 220 Z" />
+                    <path class="flower-part leaf" d="M150 210 Q180 190 170 230 Z" />
+                </g>
+
+                <!-- Flowers (Roses & Tulips) -->
+                <!-- 1. Center Rose -->
+                <g class="flower-part flower-head flower-1">
+                    <circle cx="150" cy="100" r="25" fill="#d00000" />
+                    <circle cx="150" cy="100" r="20" fill="#e85d04" opacity="0.7" />
+                    <path d="M150 100 Q160 90 150 80 Q140 90 150 100" fill="#9d0208" />
+                </g>
+
+                <!-- 2. Left Tulip -->
+                <g class="flower-part flower-head flower-2">
+                    <path d="M85 120 Q85 150 100 150 Q115 150 115 120 L100 135 L85 120" fill="#ff4d6d" />
+                </g>
+
+                <!-- 3. Right Tulip -->
+                <g class="flower-part flower-head flower-3">
+                    <path d="M185 120 Q185 150 200 150 Q215 150 215 120 L200 135 L185 120" fill="#ff4d6d" />
+                </g>
+
+                <!-- 4. Far Left Rose -->
+                <g class="flower-part flower-head flower-4">
+                    <circle cx="70" cy="150" r="20" fill="#9d0208" />
+                    <circle cx="70" cy="150" r="15" fill="#dc2f02" opacity="0.8" />
+                </g>
+
+                <!-- 5. Far Right Rose -->
+                <g class="flower-part flower-head flower-5">
+                    <circle cx="230" cy="150" r="20" fill="#9d0208" />
+                    <circle cx="230" cy="150" r="15" fill="#dc2f02" opacity="0.8" />
+                </g>
+            </svg>
+        </div>
+        
+        <h2 class="final-message">You just made me the happiest person in the universe. 🌎❤️</h2>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const bgContainer = document.getElementById('bg-effects');
+        const emojis = ['🌹', '🌺', '🌷', '🌸', '❤️', '✨'];
+        
+        // --- AUDIO HANDLING ---
+        const music = document.getElementById('bg-music');
+        music.volume = 0.5;
+
+        // --- BACKGROUND ANIMATION LOOP ---
+        function createFloatingElement() {
+            const el = document.createElement('div');
+            el.classList.add('floating-element');
+            el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            // Randomize position and animation properties
+            const left = Math.random() * 100;
+            const duration = Math.random() * 5 + 5; // 5s to 10s
+            const size = Math.random() * 1 + 0.5; // 0.5rem to 1.5rem
+            
+            el.style.left = `${left}vw`;
+            el.style.animationDuration = `${duration}s`;
+            el.style.fontSize = `${size}rem`;
+            
+            bgContainer.appendChild(el);
+
+            // Cleanup after animation
+            setTimeout(() => {
+                el.remove();
+            }, duration * 1000);
+        }
+
+        function createSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.classList.add('sparkle');
+            
+            const left = Math.random() * 100;
+            const top = Math.random() * 100;
+            const size = Math.random() * 3 + 2; // 2px to 5px
+            
+            sparkle.style.left = `${left}vw`;
+            sparkle.style.top = `${top}vh`;
+            sparkle.style.width = `${size}px`;
+            sparkle.style.height = `${size}px`;
+            
+            bgContainer.appendChild(sparkle);
+            
+            setTimeout(() => {
+                sparkle.remove();
+            }, 2000);
+        }
+
+        // Start background loops
+        setInterval(createFloatingElement, 300);
+        setInterval(createSparkle, 200);
+
+        // --- INTERACTION LOGIC ---
+        function acceptValentine() {
+            // 1. Play Music (Interaction allows this now)
+            music.play().catch(e => console.log("Audio play failed interaction needed first"));
+
+            // 2. Transition Screens
+            const screen1 = document.getElementById('screen-1');
+            const screen2 = document.getElementById('screen-2');
+            const bouquet = document.getElementById('bouquet');
+            
+            // Fade out Screen 1
+            screen1.style.opacity = '0';
+            
+            setTimeout(() => {
+                screen1.classList.add('hidden');
+                screen2.classList.remove('hidden');
+                
+                // Allow CSS transition to catch up
+                setTimeout(() => {
+                    screen2.style.opacity = '1';
+                    
+                    // Trigger Bouquet Animation
+                    bouquet.classList.add('active-bloom');
+                    
+                    // Trigger Message Animation
+                    document.querySelector('.final-message').classList.add('show-message');
+                    
+                    // Increase particle intensity for celebration
+                    setInterval(createFloatingElement, 100);
+                    createExplosion();
+                }, 100);
+            }, 1500);
+        }
+
+        // Extra effect: Heart explosion when clicking Yes
+        function createExplosion() {
+            for(let i=0; i<50; i++) {
+                setTimeout(createFloatingElement, i * 20);
+            }
+        }
+    </script>
+</body>
+</html>
